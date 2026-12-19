@@ -1,8 +1,37 @@
-# React + Vite
+# Portfólio — André Silva
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Portfólio pessoal desenvolvido em **React + Vite**, reunindo minha trajetória profissional, base acadêmica em **Sistemas para Internet (IFSP — Araraquara)**, stack tecnológica e projetos práticos.
 
-Currently, two official plugins are available:
+## Tecnologias utilizadas
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **React 18** + **Vite 6**
+- **Styled Components** (estilização modular e tokens CSS globais)
+- **Framer Motion** (transições suaves de entrada)
+- **Lucide React** (ícones)
+- **ESLint** (padronização e qualidade de código)
+
+## Estrutura de pastas
+
+```text
+src/
+ ├── assets/        # Imagens de perfil e capas dos projetos
+ ├── components/    # Seções modulares da página (Hero, Experiência, Formação, Projetos, etc.)
+ ├── data/          # Dados centralizados do portfólio (portfolioData.js)
+ ├── App.jsx        # Composição principal das seções
+ ├── globalStyles.js# Variáveis de tema (CSS custom properties) e reset global
+ └── main.jsx       # Ponto de entrada da aplicação
+```
+
+## Como rodar localmente
+
+```bash
+# Instalar dependências
+npm install
+
+# Subir servidor de desenvolvimento
+npm run dev
+
+# Validar lint e gerar build de produção
+npm run lint
+npm run build
+```
