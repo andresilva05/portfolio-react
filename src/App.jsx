@@ -1,17 +1,28 @@
 import GlobalStyles from "./globalStyles";
-import IntroSection from "./pages/IntroSection";
-import AboutMe from "./pages/AboutMe";
-import MainProjects from "./pages/MainProjects";
-import Footer from "./pages/Footer";
+import Navbar from "./components/Navbar";
+import Hero from "./components/Hero";
+import ExperienceSection from "./components/ExperienceSection";
+import EngineeringBento from "./components/EngineeringBento";
+import AcademicSection from "./components/AcademicSection";
+import TechStack from "./components/TechStack";
+import ProjectsSection from "./components/ProjectsSection";
+import ContactFooter from "./components/ContactFooter";
 
+// Estrutura principal do portfólio dividida por seções independentes
 export default function App() {
   return (
     <>
       <GlobalStyles />
-      <IntroSection />
-      <AboutMe />
-      <MainProjects />
-      <Footer />
+      <Navbar />
+      <main>
+        <Hero />
+        <ExperienceSection />
+        <EngineeringBento />
+        <AcademicSection />
+        <TechStack />
+        <ProjectsSection />
+      </main>
+      <ContactFooter />
     </>
   );
 }
