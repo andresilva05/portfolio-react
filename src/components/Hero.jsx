@@ -1,7 +1,9 @@
+import { useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { motion } from "framer-motion";
 import {
   ArrowDownRight,
+  ChevronDown,
   Download,
   Github,
   Linkedin,
@@ -275,10 +277,32 @@ const Dots = styled.div`
   }
 `;
 
-const FileLabel = styled.span`
+const MobileCodeToggle = styled.button`
+  display: none;
+
+  @media (max-width: 820px) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--accent-cyan);
+
+    svg {
+      transform: ${({ $open }) => ($open ? "rotate(180deg)" : "rotate(0deg)")};
+      transition: transform 0.2s ease;
+    }
+  }
+`;
+
+const DesktopFileLabel = styled.span`
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+
+  @media (max-width: 820px) {
+    display: none;
+  }
 `;
 
 const CodeBody = styled.pre`
@@ -290,6 +314,12 @@ const CodeBody = styled.pre`
   overflow-x: auto;
   white-space: pre-wrap;
   word-break: break-word;
+
+  @media (max-width: 820px) {
+    display: ${({ $mobileOpen }) => ($mobileOpen ? "block" : "none")};
+    font-size: 0.75rem;
+    padding: 1rem 1.15rem 1.15rem;
+  }
 
   .kw {
     color: #c084fc;
@@ -309,6 +339,8 @@ const CodeBody = styled.pre`
 `;
 
 export default function Hero() {
+  const [codeOpen, setCodeOpen] = useState(false);
+
   return (
     <Section id="top">
       <Grid>
@@ -403,12 +435,21 @@ export default function Hero() {
               <span />
               <span />
             </Dots>
-            <FileLabel>
+            <DesktopFileLabel>
               <Terminal size={13} />
               profile.ts
-            </FileLabel>
+            </DesktopFileLabel>
+            <MobileCodeToggle
+              type="button"
+              $open={codeOpen}
+              onClick={() => setCodeOpen((prev) => !prev)}
+            >
+              <Terminal size={13} />
+              {codeOpen ? "Ocultar profile.ts" : "Ver profile.ts"}
+              <ChevronDown size={14} />
+            </MobileCodeToggle>
           </TerminalBar>
-          <CodeBody>
+          <CodeBody $mobileOpen={codeOpen}>
             <span className="kw">export const </span>
             <span className="var">engineer</span>
             <span className="pun"> = {"{\n"}</span>

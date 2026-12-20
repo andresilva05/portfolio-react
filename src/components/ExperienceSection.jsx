@@ -1,43 +1,46 @@
+import { useState } from "react";
 import styled from "styled-components";
 import { motion } from "framer-motion";
-import { Briefcase, MapPin, Calendar, CheckCircle2 } from "lucide-react";
+import {
+  Briefcase,
+  MapPin,
+  Calendar,
+  CheckCircle2,
+  ChevronDown,
+} from "lucide-react";
 import { experiences } from "../data/portfolioData";
+import {
+  SectionWrapper,
+  SectionInner,
+  ChapterRow,
+  ChapterNum,
+  ChapterLabel,
+} from "./SectionLayout";
 
-const Section = styled.section`
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 4.5rem 1.5rem;
+const Header = styled.div`
+  margin-bottom: 2.1rem;
 
   @media (max-width: 820px) {
-    padding: 3.5rem 1.25rem;
+    margin-bottom: 1.5rem;
   }
 `;
 
-const Header = styled.div`
-  margin-bottom: 2.25rem;
-`;
-
-const Eyebrow = styled.span`
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  color: var(--accent-cyan);
-  margin-bottom: 0.5rem;
-`;
-
 const Title = styled.h2`
-  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--text-primary);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
 `;
 
 const Subtitle = styled.p`
   color: var(--text-secondary);
   max-width: 66ch;
-  font-size: 0.98rem;
+  font-size: 0.96rem;
+
+  @media (max-width: 820px) {
+    font-size: 0.88rem;
+  }
 `;
 
 const Timeline = styled.div`
@@ -62,6 +65,10 @@ const Timeline = styled.div`
     @media (max-width: 640px) {
       display: none;
     }
+  }
+
+  @media (max-width: 820px) {
+    gap: 0.85rem;
   }
 `;
 
@@ -111,8 +118,9 @@ const Card = styled.div`
     border-color: var(--border-hover);
   }
 
-  @media (max-width: 640px) {
-    padding: 1.3rem;
+  @media (max-width: 820px) {
+    padding: 1.15rem;
+    border-radius: var(--radius-md);
   }
 `;
 
@@ -121,21 +129,28 @@ const TopRow = styled.div`
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.85rem;
+  gap: 0.65rem;
 `;
 
 const RoleTitle = styled.h3`
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 700;
   color: var(--text-primary);
   margin-bottom: 0.2rem;
+
+  @media (max-width: 820px) {
+    font-size: 1rem;
+  }
 `;
 
 const CompanyLine = styled.div`
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   font-weight: 600;
   color: var(--accent-cyan);
+
+  @media (max-width: 820px) {
+    font-size: 0.85rem;
+  }
 `;
 
 const MetaCol = styled.div`
@@ -145,17 +160,20 @@ const MetaCol = styled.div`
   gap: 0.25rem;
 
   @media (max-width: 640px) {
-    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
   }
 `;
 
 const PeriodPill = styled.span`
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
+  gap: 0.35rem;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
-  padding: 0.24rem 0.65rem;
+  font-size: 0.73rem;
+  padding: 0.22rem 0.6rem;
   border-radius: 999px;
   color: ${({ $current }) =>
     $current ? "var(--accent-emerald)" : "var(--text-secondary)"};
@@ -170,15 +188,53 @@ const LocationText = styled.span`
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   color: var(--text-muted);
 `;
 
+// No desktop sempre exibe os detalhes; no mobile colapsa cargos anteriores por padrão
+const DetailsBody = styled.div`
+  margin-top: 0.85rem;
+
+  @media (max-width: 820px) {
+    display: ${({ $expanded }) => ($expanded ? "block" : "none")};
+  }
+`;
+
+const MobileExpandBtn = styled.button`
+  display: none;
+
+  @media (max-width: 820px) {
+    margin-top: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent-cyan);
+    padding: 0.28rem 0.6rem;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+
+    svg {
+      transform: ${({ $expanded }) =>
+        $expanded ? "rotate(180deg)" : "rotate(0deg)"};
+      transition: transform 0.2s ease;
+    }
+  }
+`;
+
 const Summary = styled.p`
-  font-size: 0.92rem;
+  font-size: 0.91rem;
   color: var(--text-secondary);
-  margin-bottom: 0.9rem;
-  line-height: 1.6;
+  margin-bottom: 0.85rem;
+  line-height: 1.58;
+
+  @media (max-width: 820px) {
+    font-size: 0.85rem;
+    margin-bottom: 0.7rem;
+  }
 `;
 
 const BulletList = styled.ul`
@@ -186,28 +242,32 @@ const BulletList = styled.ul`
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  margin-bottom: 1.1rem;
+  margin-bottom: 1rem;
 
   li {
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
-    font-size: 0.89rem;
+    font-size: 0.88rem;
     color: var(--text-secondary);
-    line-height: 1.55;
+    line-height: 1.52;
+
+    @media (max-width: 820px) {
+      font-size: 0.83rem;
+    }
   }
 `;
 
 const StackRow = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 0.42rem;
+  gap: 0.4rem;
 `;
 
 const StackPill = styled.span`
   font-family: var(--font-mono);
-  font-size: 0.73rem;
-  padding: 0.24rem 0.58rem;
+  font-size: 0.72rem;
+  padding: 0.22rem 0.55rem;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border-subtle);
@@ -215,76 +275,102 @@ const StackPill = styled.span`
 `;
 
 export default function ExperienceSection() {
+  // No mobile, apenas o cargo atual inicia aberto para evitar excesso de texto empilhado
+  const [expandedMap, setExpandedMap] = useState({ 0: true });
+
+  const toggleItem = (idx) => {
+    setExpandedMap((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
   return (
-    <Section id="experiencia">
-      <Header>
-        <Eyebrow>{"// TRAJETÓRIA PROFISSIONAL"}</Eyebrow>
-        <Title>Experiência real em sistemas de produção</Title>
-        <Subtitle>
-          Evolução prática do suporte técnico e infraestrutura de redes ao
-          desenvolvimento de módulos críticos em plataformas SaaS multi-tenant.
-        </Subtitle>
-      </Header>
+    <SectionWrapper id="experiencia" $alt>
+      <SectionInner>
+        <Header>
+          <ChapterRow>
+            <ChapterNum>01</ChapterNum>
+            <ChapterLabel>TRAJETÓRIA PROFISSIONAL</ChapterLabel>
+          </ChapterRow>
+          <Title>Experiência real em produção</Title>
+          <Subtitle>
+            Da infraestrutura de redes ao desenvolvimento de módulos críticos em
+            plataformas SaaS multi-tenant.
+          </Subtitle>
+        </Header>
 
-      <Timeline>
-        {experiences.map((exp, idx) => (
-          <ItemWrap
-            key={`${exp.company}-${exp.role}`}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: idx * 0.06 }}
-          >
-            <NodeDot $current={exp.current}>
-              <Briefcase size={12} />
-            </NodeDot>
+        <Timeline>
+          {experiences.map((exp, idx) => {
+            const isExpanded = !!expandedMap[idx];
+            return (
+              <ItemWrap
+                key={`${exp.company}-${exp.role}`}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.4, delay: idx * 0.05 }}
+              >
+                <NodeDot $current={exp.current}>
+                  <Briefcase size={12} />
+                </NodeDot>
 
-            <Card $current={exp.current}>
-              <TopRow>
-                <div>
-                  <RoleTitle>{exp.role}</RoleTitle>
-                  <CompanyLine>{exp.company}</CompanyLine>
-                </div>
-                <MetaCol>
-                  <PeriodPill $current={exp.current}>
-                    <Calendar size={12} />
-                    {exp.period}
-                  </PeriodPill>
-                  <LocationText>
-                    <MapPin size={12} />
-                    {exp.location}
-                  </LocationText>
-                </MetaCol>
-              </TopRow>
+                <Card $current={exp.current}>
+                  <TopRow>
+                    <div>
+                      <RoleTitle>{exp.role}</RoleTitle>
+                      <CompanyLine>{exp.company}</CompanyLine>
+                    </div>
+                    <MetaCol>
+                      <PeriodPill $current={exp.current}>
+                        <Calendar size={12} />
+                        {exp.period}
+                      </PeriodPill>
+                      <LocationText>
+                        <MapPin size={12} />
+                        {exp.location}
+                      </LocationText>
+                    </MetaCol>
+                  </TopRow>
 
-              {exp.summary && <Summary>{exp.summary}</Summary>}
+                  <DetailsBody $expanded={isExpanded}>
+                    {exp.summary && <Summary>{exp.summary}</Summary>}
 
-              {exp.bullets && exp.bullets.length > 0 && (
-                <BulletList>
-                  {exp.bullets.map((b) => (
-                    <li key={b}>
-                      <CheckCircle2
-                        size={15}
-                        color={exp.current ? "#10b981" : "#38bdf8"}
-                        style={{ flexShrink: 0, marginTop: "3px" }}
-                      />
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </BulletList>
-              )}
+                    {exp.bullets && exp.bullets.length > 0 && (
+                      <BulletList>
+                        {exp.bullets.map((b) => (
+                          <li key={b}>
+                            <CheckCircle2
+                              size={15}
+                              color={exp.current ? "#10b981" : "#38bdf8"}
+                              style={{ flexShrink: 0, marginTop: "3px" }}
+                            />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </BulletList>
+                    )}
 
-              {exp.stack && exp.stack.length > 0 && (
-                <StackRow>
-                  {exp.stack.map((tech) => (
-                    <StackPill key={tech}>{tech}</StackPill>
-                  ))}
-                </StackRow>
-              )}
-            </Card>
-          </ItemWrap>
-        ))}
-      </Timeline>
-    </Section>
+                    {exp.stack && exp.stack.length > 0 && (
+                      <StackRow>
+                        {exp.stack.map((tech) => (
+                          <StackPill key={tech}>{tech}</StackPill>
+                        ))}
+                      </StackRow>
+                    )}
+                  </DetailsBody>
+
+                  <MobileExpandBtn
+                    type="button"
+                    $expanded={isExpanded}
+                    onClick={() => toggleItem(idx)}
+                  >
+                    {isExpanded ? "Ocultar detalhes" : "Ver detalhes"}
+                    <ChevronDown size={14} />
+                  </MobileExpandBtn>
+                </Card>
+              </ItemWrap>
+            );
+          })}
+        </Timeline>
+      </SectionInner>
+    </SectionWrapper>
   );
 }
