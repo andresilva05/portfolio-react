@@ -1,43 +1,75 @@
+import { useState } from "react";
 import styled from "styled-components";
 import { motion } from "framer-motion";
 import { Layers } from "lucide-react";
 import { stackCategories } from "../data/portfolioData";
+import {
+  SectionWrapper,
+  SectionInner,
+  ChapterRow,
+  ChapterNum,
+  ChapterLabel,
+} from "./SectionLayout";
 
-const Section = styled.section`
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 4.5rem 1.5rem;
+const Header = styled.div`
+  margin-bottom: 2rem;
 
   @media (max-width: 820px) {
-    padding: 3.5rem 1.25rem;
+    margin-bottom: 1.25rem;
   }
 `;
 
-const Header = styled.div`
-  margin-bottom: 2.25rem;
-`;
-
-const Eyebrow = styled.span`
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  color: var(--accent-cyan);
-  margin-bottom: 0.5rem;
-`;
-
 const Title = styled.h2`
-  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--text-primary);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
 `;
 
 const Subtitle = styled.p`
   color: var(--text-secondary);
   max-width: 65ch;
-  font-size: 0.98rem;
+  font-size: 0.96rem;
+
+  @media (max-width: 820px) {
+    font-size: 0.88rem;
+  }
+`;
+
+// Abas exibidas exclusivamente no mobile para enxugar 4 blocos grandes em 1 painel ativo
+const MobileTabs = styled.div`
+  display: none;
+
+  @media (max-width: 820px) {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+`;
+
+const TabBtn = styled.button`
+  flex-shrink: 0;
+  padding: 0.48rem 0.9rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  border: 1px solid
+    ${({ $active }) =>
+      $active ? "rgba(245, 158, 11, 0.5)" : "var(--border-subtle)"};
+  background: ${({ $active }) =>
+    $active ? "rgba(245, 158, 11, 0.14)" : "rgba(255, 255, 255, 0.03)"};
+  color: ${({ $active }) =>
+    $active ? "var(--accent-amber)" : "var(--text-secondary)"};
+  transition: all 0.2s ease;
 `;
 
 const Grid = styled.div`
@@ -59,7 +91,13 @@ const CategoryCard = styled(motion.div)`
   transition: border-color 0.25s ease;
 
   &:hover {
-    border-color: rgba(56, 189, 248, 0.28);
+    border-color: rgba(245, 158, 11, 0.3);
+  }
+
+  @media (max-width: 820px) {
+    display: ${({ $mobileActive }) => ($mobileActive ? "block" : "none")};
+    padding: 1.2rem;
+    border-radius: var(--radius-md);
   }
 `;
 
@@ -68,45 +106,49 @@ const CardHeader = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 1.1rem;
-  padding-bottom: 0.85rem;
+  margin-bottom: 1.05rem;
+  padding-bottom: 0.8rem;
   border-bottom: 1px solid var(--border-subtle);
 
   h3 {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 1.05rem;
+    font-size: 1.03rem;
     font-weight: 600;
     color: var(--text-primary);
+
+    @media (max-width: 820px) {
+      font-size: 0.95rem;
+    }
   }
 `;
 
 const TierBadge = styled.span`
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.69rem;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
   color: ${({ $primary }) =>
-    $primary ? "var(--accent-cyan)" : "var(--text-secondary)"};
+    $primary ? "var(--accent-amber)" : "var(--text-secondary)"};
   background: ${({ $primary }) =>
-    $primary ? "rgba(56, 189, 248, 0.1)" : "rgba(255, 255, 255, 0.05)"};
+    $primary ? "rgba(245, 158, 11, 0.12)" : "rgba(255, 255, 255, 0.05)"};
   border: 1px solid
     ${({ $primary }) =>
-      $primary ? "rgba(56, 189, 248, 0.3)" : "var(--border-subtle)"};
+      $primary ? "rgba(245, 158, 11, 0.32)" : "var(--border-subtle)"};
   white-space: nowrap;
 `;
 
 const TagsWrap = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.48rem;
 `;
 
 const Tag = styled.span`
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  padding: 0.36rem 0.7rem;
+  font-size: 0.76rem;
+  padding: 0.34rem 0.68rem;
   border-radius: 7px;
   color: var(--text-primary);
   background: rgba(255, 255, 255, 0.04);
@@ -114,49 +156,76 @@ const Tag = styled.span`
   transition: border-color 0.2s ease, background 0.2s ease;
 
   &:hover {
-    border-color: rgba(56, 189, 248, 0.35);
-    background: rgba(56, 189, 248, 0.08);
+    border-color: rgba(245, 158, 11, 0.35);
+    background: rgba(245, 158, 11, 0.08);
   }
 `;
 
-export default function TechStack() {
-  return (
-    <Section id="stack">
-      <Header>
-        <Eyebrow>{"// STACK TECNOLÓGICA"}</Eyebrow>
-        <Title>Ferramentas que utilizo em produção</Title>
-        <Subtitle>
-          Tecnologias organizadas por profundidade de atuação diária — separando
-          o core de entrega dos serviços satélites e ferramentas de automação.
-        </Subtitle>
-      </Header>
+const shortTabNames = ["Frontend", "Backend & Java", "Infra & CI/CD", "Testes & IA"];
 
-      <Grid>
-        {stackCategories.map((cat, idx) => (
-          <CategoryCard
-            key={cat.title}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: idx * 0.05 }}
-          >
-            <CardHeader>
-              <h3>
-                <Layers size={17} color="#38bdf8" />
-                {cat.title}
-              </h3>
-              <TierBadge $primary={cat.tier === "Principal"}>
-                {cat.tier}
-              </TierBadge>
-            </CardHeader>
-            <TagsWrap>
-              {cat.items.map((tech) => (
-                <Tag key={tech}>{tech}</Tag>
-              ))}
-            </TagsWrap>
-          </CategoryCard>
-        ))}
-      </Grid>
-    </Section>
+export default function TechStack() {
+  const [activeTab, setActiveTab] = useState(0);
+
+  return (
+    <SectionWrapper id="stack" $accentColor="rgba(245, 158, 11, 0.35)">
+      <SectionInner>
+        <Header>
+          <ChapterRow>
+            <ChapterNum $bg="var(--accent-amber)">04</ChapterNum>
+            <ChapterLabel $color="var(--accent-amber)">
+              STACK TECNOLÓGICA
+            </ChapterLabel>
+          </ChapterRow>
+          <Title>Ferramentas que utilizo na prática</Title>
+          <Subtitle>
+            Organizadas por camada de atuação — do frontend e banco relacional à
+            operação de CI/CD, Java e testes automatizados.
+          </Subtitle>
+        </Header>
+
+        <MobileTabs role="tablist" aria-label="Categorias da stack">
+          {stackCategories.map((cat, idx) => (
+            <TabBtn
+              key={cat.title}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === idx}
+              $active={activeTab === idx}
+              onClick={() => setActiveTab(idx)}
+            >
+              {shortTabNames[idx] || cat.title}
+            </TabBtn>
+          ))}
+        </MobileTabs>
+
+        <Grid>
+          {stackCategories.map((cat, idx) => (
+            <CategoryCard
+              key={cat.title}
+              $mobileActive={activeTab === idx}
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.35, delay: idx * 0.04 }}
+            >
+              <CardHeader>
+                <h3>
+                  <Layers size={17} color="#f59e0b" />
+                  {cat.title}
+                </h3>
+                <TierBadge $primary={cat.tier.includes("Principal")}>
+                  {cat.tier}
+                </TierBadge>
+              </CardHeader>
+              <TagsWrap>
+                {cat.items.map((tech) => (
+                  <Tag key={tech}>{tech}</Tag>
+                ))}
+              </TagsWrap>
+            </CategoryCard>
+          ))}
+        </Grid>
+      </SectionInner>
+    </SectionWrapper>
   );
 }
